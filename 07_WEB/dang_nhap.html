@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập — Xưởng video bán hàng</title>
+<style>
+  @font-face { font-family:"BVP"; src:url(/font/BeVietnamPro-Medium.ttf); font-weight:400 500; }
+  @font-face { font-family:"BVP"; src:url(/font/BeVietnamPro-SemiBold.ttf); font-weight:600; }
+  @font-face { font-family:"BVP"; src:url(/font/BeVietnamPro-Bold.ttf); font-weight:700 800; }
+  :root { --chu:#26211e; --nhat:#8c8079; --vien:#e0d5cb; --chinh:#b06846; --chinh_dam:#8e4f33; --chinh_nhat:#f6e9e1; --do:#b3412f; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; display:grid; grid-template-columns:1fr 1fr; font:15px/1.55 "BVP", "Segoe UI", system-ui, sans-serif; color:var(--chu); background:#f7f3ee; }
+  .trai { background:#1f1b19 radial-gradient(circle at 25% 20%, rgba(176,104,70,.35), transparent 55%); color:#e9e1da; padding:56px; display:flex; flex-direction:column; justify-content:space-between; }
+  .trai b { font-weight:800; letter-spacing:.14em; font-size:19px; color:#fff; }
+  .trai b i { display:inline-block; width:9px; height:9px; border-radius:2px; background:var(--chinh); margin-right:10px; transform:rotate(45deg); }
+  .trai h2 { font-size:34px; line-height:1.25; font-weight:700; color:#fff; margin:0 0 14px; max-width:440px; }
+  .trai p { color:#b9ada5; max-width:420px; margin:0; }
+  .trai ul { list-style:none; padding:0; margin:22px 0 0; display:grid; gap:8px; color:#d8cec6; font-size:14px; }
+  .trai li::before { content:"—"; color:var(--chinh); margin-right:10px; }
+  .phai { display:grid; place-items:center; padding:32px; }
+  .the { width:min(380px, 100%); }
+  h1 { font-size:24px; margin:0 0 4px; font-weight:700; } p.phu { color:var(--nhat); font-size:14px; margin:0 0 22px; }
+  label { display:block; font-size:13px; color:var(--nhat); margin:14px 0 5px; font-weight:500; }
+  input { width:100%; font:inherit; padding:11px 13px; border:1px solid var(--vien); border-radius:10px; background:#fff; }
+  input:focus { outline:none; border-color:var(--chinh); box-shadow:0 0 0 3px var(--chinh_nhat); }
+  button { width:100%; margin-top:22px; font:inherit; font-weight:600; border:0; border-radius:10px; padding:12px; background:var(--chinh); color:#fff; cursor:pointer; }
+  button:hover { background:var(--chinh_dam); } button:disabled { opacity:.5; }
+  .loi { color:var(--do); font-size:13px; min-height:20px; margin-top:12px; }
+  .an { display:none; }
+  @media (max-width: 860px) { body { grid-template-columns:1fr; } .trai { display:none; } }
+</style>
+</head>
+<body>
+  <div class="trai">
+    <b><i></i>OUTFIT STUDIO</b>
+    <div><h2>Video bán hàng thời trang, từ xu hướng đến thành phẩm.</h2>
+      <p>Phân tích xu hướng, quản lý ảnh sản phẩm và prompt, tạo video người mẫu nói tiếng Việt bằng ChatGPT và Google Flow.</p>
+      <ul><li>Gợi ý mẫu quần áo theo chủ đề</li><li>Ảnh lưu trên Google Drive theo danh mục</li><li>Kiểm tra lời thoại tự động</li></ul></div>
+    <span style="font-size:12px; color:#7d716a">Xưởng video bán hàng · chạy trên máy của bạn</span>
+  </div>
+  <div class="phai">
+  <form class="the" id="f" autocomplete="on">
+    <h1 id="tieu_de">Đăng nhập</h1>
+    <p class="phu" id="phu">Chào mừng trở lại — đăng nhập để tiếp tục.</p>
+    <div id="o_ho_ten" class="an"><label for="ho_ten">Họ tên</label><input id="ho_ten" autocomplete="name"></div>
+    <label for="ten">Tên đăng nhập</label><input id="ten" autocomplete="username" required autofocus>
+    <label for="mk">Mật khẩu</label><input id="mk" type="password" autocomplete="current-password" required>
+    <div id="o_mk2" class="an"><label for="mk2">Nhập lại mật khẩu</label><input id="mk2" type="password" autocomplete="new-password"></div>
+    <button id="nut">Đăng nhập</button>
+    <div class="loi" id="loi"></div>
+  </form>
+  </div>
+<script>
+const $ = s => document.querySelector(s);
+let khoiTao = false;
+fetch("/api/phien").then(r => r.json()).then(p => {
+  if (p.nguoi) return location.replace("/");
+  if (p.can_khoi_tao) {
+    khoiTao = true;
+    $("#tieu_de").textContent = "Tạo tài khoản quản trị";
+    $("#phu").textContent = "Chưa có tài khoản nào. Tạo tài khoản quản trị viên đầu tiên (mật khẩu ≥ 8 ký tự, có chữ và số).";
+    $("#o_ho_ten").classList.remove("an"); $("#o_mk2").classList.remove("an");
+    $("#mk").autocomplete = "new-password"; $("#nut").textContent = "Tạo tài khoản và vào";
+  }
+});
+$("#f").onsubmit = async e => {
+  e.preventDefault(); $("#loi").textContent = "";
+  if (khoiTao && $("#mk").value !== $("#mk2").value) return $("#loi").textContent = "Hai mật khẩu không giống nhau";
+  $("#nut").disabled = true;
+  const body = { ten_dang_nhap: $("#ten").value.trim(), mat_khau: $("#mk").value, ho_ten: $("#ho_ten").value.trim() };
+  const r = await fetch(khoiTao ? "/api/khoi_tao" : "/api/dang_nhap", { method: "POST", headers: { "Content-Type": "application/json", "X-Xuong": "1" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  $("#nut").disabled = false;
+  if (r.ok) location.replace("/"); else $("#loi").textContent = j.loi || "Không đăng nhập được";
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+# Dữ liệu cá nhân / phiên đăng nhập — không đưa lên
+du_lieu/
+.chrome_veo/
+.chrome_veo_*/
+*.db
+*.db-*
+07_WEB/.khoa_phien
+**/.env*
+03_CONG_CU/client_secret*
+03_CONG_CU/kho_duong_dan.txt
+
+# Môi trường Python (656 MB) — tạo lại theo DOC_TRUOC.txt
+03_CONG_CU/tach_nen_env/
+__pycache__/
+*.pyc
+
+# Tài nguyên thương hiệu
+00_THUONG_HIEU/font/
+00_THUONG_HIEU/logo/

@@ -1,0 +1,23 @@
+XƯỞNG VIDEO — BẢN CHẠY TRÊN MÁY (LOCAL)
+=======================================
+Chạy: bấm đúp CHAY_LOCAL.bat  ->  trình duyệt tự mở http://127.0.0.1:5010  (không cần đăng nhập)
+
+- Dữ liệu nằm hết trong thư mục du_lieu\ ngay tại đây:
+    du_lieu\du_lieu.db       CSDL (SQLite): prompt, danh mục, việc / kết quả, xu hướng
+    du_lieu\kho\anh\...      ảnh phôi theo danh mục
+    du_lieu\kho\anh_tao\, video\, xu_huong\, mau_video\   kết quả
+    du_lieu\tam\             file tạm khi tạo video
+- Bấm Xoá trên web = xoá HẲN khỏi ổ (không thùng rác, không sao lưu).
+- Chrome riêng cổng 9340, hồ sơ .chrome_veo\ trong thư mục này. Lần đầu: đăng nhập Google (gói AI Pro) ở flow.google.com
+  và chatgpt.com trong cửa sổ Chrome đó. KHÔNG chia sẻ thư mục .chrome_veo\.
+- Chạy song song được với bản web (Render + máy thợ cổng 9333): khác Chrome, khác dữ liệu.
+- Tắt: đóng cửa sổ "Xuong video - ban local".
+
+Cài trên máy mới (sau khi clone repo)
+-------------------------------------
+- Python 3.11+ :  pip install -r requirements.txt  &&  python -m playwright install chromium
+- ffmpeg trong PATH (winget install Gyan.FFmpeg)
+- Môi trường chấm lời (whisper) — không có trong repo vì nặng:
+    python -m venv 03_CONG_CU\tach_nen_env
+    03_CONG_CU\tach_nen_env\Scripts\pip install faster-whisper numpy
+  (thiếu môi trường này thì video vẫn tạo được, chỉ bỏ qua bước chấm lời)
