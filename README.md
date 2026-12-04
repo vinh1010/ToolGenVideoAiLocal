@@ -65,6 +65,30 @@ Bỏ qua bước này thì video vẫn tạo được, chỉ không có phần "
 
 Lần chấm lời đầu tiên chậm hơn vì máy tự tải mô hình whisper khoảng 1,5 GB.
 
+## Cơ sở dữ liệu (SQLite)
+
+CSDL là file `du_lieu\du_lieu.db`, **tự tạo** ở lần chạy `CHAY_LOCAL.bat` đầu tiên. Muốn tạo / kiểm tra riêng:
+
+```powershell
+KHOI_TAO_DB.bat               # tạo mới; đã có thì chỉ bổ sung bảng / cột còn thiếu (không mất dữ liệu)
+KHOI_TAO_DB.bat --lam-moi     # XOÁ HẲN CSDL cũ rồi tạo lại trống (hỏi xác nhận, gõ CO; ảnh / video giữ nguyên)
+```
+
+Script tạo đủ bảng, thư mục kho (`du_lieu\kho\anh`, `anh_tao`, `video`, `xu_huong`, `mau_video`, `du_lieu\tam`) và người dùng `local`, rồi in số dòng từng bảng. Cấu trúc bảng đầy đủ: [`csdl_mau/schema.sql`](csdl_mau/schema.sql).
+
+| Bảng | Nội dung |
+|---|---|
+| `anh` | ảnh phôi + ảnh AI (tên file, nguồn, thư mục) |
+| `danh_muc`, `anh_danh_muc`, `prompt_danh_muc` | danh mục và gán danh mục cho ảnh / prompt |
+| `prompt`, `prompt_anh` | prompt ảnh / video (nội dung, model, giọng, liên kết) + ảnh gắn kèm |
+| `viec` | việc tạo ảnh / video / phân tích: tham số, trạng thái, kết quả, nhật ký |
+| `xu_huong` | các lần phân tích xu hướng / video mẫu |
+| `cau_hinh` | cấu hình video mặc định, hàng chờ |
+| `nguoi_dung` | người dùng `local` (bản local không đăng nhập) |
+| `nhat_ky_dang_nhap`, `ke_hoach`, `rac` | giữ cho tương thích, bản local không dùng |
+
+Nâng cấp code (`git pull`) không cần làm gì với CSDL: chương trình tự thêm bảng / cột mới khi khởi động.
+
 ## Dữ liệu
 
 | Thư mục | Nội dung |

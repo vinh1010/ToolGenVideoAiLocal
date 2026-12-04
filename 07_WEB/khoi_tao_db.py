@@ -43,7 +43,7 @@ def main():
     if "--xuat-schema" in sys.argv:
         f = os.path.join(ROOT, "csdl_mau", "schema.sql"); os.makedirs(os.path.dirname(f), exist_ok=True)
         with open(f, "w", encoding="utf-8") as fp:
-            fp.write("-- Cấu trúc CSDL SQLite bản local (tham khảo). Tạo thật: python 07_WEB\khoi_tao_db.py\n\n")
+            fp.write("-- Cấu trúc CSDL SQLite bản local (tham khảo). Tạo thật: KHOI_TAO_DB.bat hoặc python 07_WEB\\khoi_tao_db.py\n\n")
             for (s,) in c.execute("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY type DESC, name"):
                 fp.write(s + ";\n\n")
         print("Đã ghi", f)
