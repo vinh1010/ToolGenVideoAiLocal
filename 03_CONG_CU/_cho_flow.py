@@ -72,7 +72,7 @@ with sync_playwright() as p:
     tabs = [x for x in b.contexts[0].pages if du_an and ma_du_an(x.url) == du_an]
     if not tabs and du_an and os.environ.get("FLOW_MO_LAI"):      # giam_sat.py lấy lại video: mở lại đúng dự án
         pg = b.contexts[0].new_page(); pg.set_viewport_size({"width": 1600, "height": 1000})
-        pg.goto(f"https://flow.google.com/project/{du_an}", wait_until="domcontentloaded"); pg.wait_for_timeout(8000)
+        pg.goto(f"https://flow.google.com/project/{du_an}?hl=vi", wait_until="domcontentloaded"); pg.wait_for_timeout(8000)
         tabs = [pg]
     if not tabs:
         raise SystemExit(f"Không thấy tab dự án Flow {du_an} — không tải (tránh lấy nhầm video của tab khác).")

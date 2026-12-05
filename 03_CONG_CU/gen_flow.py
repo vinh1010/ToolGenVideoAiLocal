@@ -40,7 +40,7 @@ def main():
         pg = ctx.new_page()
         pg.set_viewport_size({"width": 1600, "height": 1000})   # cố định khung trang: không phụ thuộc cửa sổ / màn hình
         try:
-            pg.goto("https://flow.google.com/", wait_until="domcontentloaded"); pg.wait_for_timeout(5000)
+            pg.goto("https://flow.google.com/?hl=vi", wait_until="domcontentloaded"); pg.wait_for_timeout(5000)   # ?hl=vi: ép giao diện tiếng Việt (tài khoản Google để tiếng Anh vẫn bấm đúng nút)
             pg.get_by_text("Dự án mới").click(); pg.wait_for_timeout(6000)
             bd = pg.get_by_role("button", name="Bắt đầu", exact=True)
             if bd.count():
