@@ -80,15 +80,17 @@ def main():
             else:
                 box.press("Enter")
             print("Đã gửi ChatGPT, đang chờ ảnh...", flush=True)
-            t0 = time.time(); src = None; on_dinh = 0; chi_chu = 0; txt_cu = None
+            t0 = time.time(); src = None; on_dinh = 0; chi_chu = 0; txt_cu = None; anh_cu = None; yen = 0
             TL = '[data-message-author-role="assistant"]'
             while time.time() - t0 < a.cho:
                 pg.wait_for_timeout(5000)
                 moi = [s for s in pg.evaluate(JS_ANH) if s not in truoc]
-                dang_chay = pg.locator('[data-testid="stop-button"], button[aria-label*="Dừng"], button[aria-label*="Stop"]').count() > 0
-                if moi and not dang_chay:
+                # chỉ đúng nút dừng của ChatGPT (giao diện tiếng Anh có nút khác chứa chữ "Stop" luôn hiện -> tưởng đang vẽ mãi)
+                dang_chay = pg.locator('[data-testid="stop-button"], button[aria-label="Dừng phát trực tuyến"], button[aria-label="Stop streaming"]').count() > 0
+                yen = yen + 1 if moi and moi[-1] == anh_cu else 0; anh_cu = moi[-1] if moi else None
+                if moi and (not dang_chay or yen >= 6):     # ảnh xuất hiện + hết trạng thái đang tạo, hoặc ảnh đứng yên ~30 giây
                     on_dinh += 1
-                    if on_dinh >= 2:                  # ảnh xuất hiện + hết trạng thái đang tạo 2 lần liên tiếp
+                    if on_dinh >= 2:
                         src = moi[-1]; break
                     continue
                 # ChatGPT trả lời bằng CHỮ (hỏi lại / từ chối / xin thêm ảnh) và không vẽ -> báo lỗi ngay, không chờ hết giờ
@@ -104,6 +106,13 @@ def main():
                 txt_cu = txt
             if not src:
                 pg.screenshot(path=os.path.join(os.path.dirname(os.path.abspath(a.prompt)), "chatgpt_loi.png"))
+                try:                                    # chẩn đoán: ảnh + nút đang thấy (để biết vì sao không nhận ảnh)
+                    print("CHẨN ĐOÁN ảnh:", pg.evaluate("""[...document.querySelectorAll('main img')].map(i => [i.alt, i.naturalWidth, i.complete,
+                        (i.currentSrc || i.src || '').slice(0, 40)]).slice(-6)"""), flush=True)
+                    print("CHẨN ĐOÁN nút dừng:", pg.evaluate("""[...document.querySelectorAll('button')].map(b => b.getAttribute('aria-label') || '')
+                        .filter(t => /stop|dừng/i.test(t))"""), "| testid stop:", pg.locator('[data-testid="stop-button"]').count(), flush=True)
+                except Exception as e:
+                    print("CHẨN ĐOÁN lỗi:", str(e)[:150], flush=True)
                 raise SystemExit(f"Không nhận được ảnh sau {a.cho}s. ChatGPT trả lời: {tra_loi_cuoi(pg)[:300]}")
             os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
             open(a.out, "wb").write(base64.b64decode(pg.evaluate(JS_TAI, src)))
