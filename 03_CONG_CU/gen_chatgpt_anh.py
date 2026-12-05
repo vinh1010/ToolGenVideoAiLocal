@@ -11,9 +11,13 @@ CDP = os.environ.get("CDP", "http://127.0.0.1:9340")   # Chrome của máy thợ
 # ảnh ChatGPT vẽ: alt "Ảnh được tạo 1" / "Generated image 1" (không phải ảnh đính kèm "Tệp đính kèm của người dùng" / "User attachment").
 # KHÔNG đòi ảnh đã hiện (naturalWidth): Chrome thu nhỏ / bị che thì ảnh chưa tải -> naturalWidth = 0 mà ảnh đã có; vẫn lấy theo src
 # (tải bằng fetch, không cần hiển thị). Ảnh nhỏ đã tải (< 512px, biểu tượng / ảnh mờ đang vẽ) thì bỏ.
-JS_ANH = """() => [...document.querySelectorAll('img')].filter(i => /được tạo|đã tạo|generated|created image/i.test(i.alt || '')
-    && !/đính kèm|attachment|upload/i.test(i.alt || '') && (i.currentSrc || i.src) && (i.naturalWidth >= 512 || !i.complete || i.naturalWidth === 0))
-  .map(i => { try { i.scrollIntoView({block: 'center'}); } catch (e) {} return i.currentSrc || i.src; })"""
+JS_ANH = """() => [...document.querySelectorAll('img')].filter(i => {
+    const alt = i.alt || '', src = i.currentSrc || i.src || '';
+    if (!src || /đính kèm|attachment|upload|avatar|ảnh đại diện|profile/i.test(alt)) return false;
+    if (/được tạo|đã tạo|generated|created image/i.test(alt)) return i.naturalWidth >= 512 || !i.complete || i.naturalWidth === 0;
+    // chế độ suy luận / agent ("Worked for 52s"): alt có thể khác -> ảnh lớn trong khu trả lời, không phải ảnh thu nhỏ đính kèm (size-20)
+    return i.naturalWidth >= 700 && !i.closest('.size-20, [class*="size-20"]') && !!i.closest('main');
+  }).map(i => { try { i.scrollIntoView({block: 'center'}); } catch (e) {} return i.currentSrc || i.src; })"""
 JS_TAI = ("async (u) => { const r = await fetch(u, {credentials: 'include'}); const b = new Uint8Array(await r.arrayBuffer()); let s='';"
           " for (let i=0;i<b.length;i+=32768) s += String.fromCharCode(...b.subarray(i,i+32768)); return btoa(s); }")
 
