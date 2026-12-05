@@ -275,7 +275,7 @@ def luu_video(be, kho, v, out):
         rel = f"{goc}/{ten} ({i}).mp4"; i += 1
     os.makedirs(os.path.dirname(kho.duong_dan(rel)), exist_ok=True)
     shutil.move(out, kho.duong_dan(rel))
-    be.sua(vid, video_ra=rel.split("/", 1)[1], them_log=f"đã lưu video lên Google Drive: {rel}")
+    be.sua(vid, video_ra=rel.split("/", 1)[1], them_log=f"đã lưu video vào du_lieu/kho: {rel}")
     be.sua(vid, qa=kiem_tra_video(be, vid, kho.duong_dan(rel), v.get("loi", "")))
     return rel
 
@@ -290,13 +290,13 @@ def mo_xe_video(be, kho, v, tam, may=None):
         f = kho.duong_dan(v.get("vi_tri_mau") or f"mau_video/{v['tep']}")
         het = time.time() + 300                  # video tải lên từ web -> Google Drive đồng bộ về máy thợ
         if not os.path.exists(f):
-            be.sua(vid, trang_thai="chờ Google Drive đồng bộ video", them_log="chờ video đồng bộ về máy thợ: " + v["tep"])
+            be.sua(vid, trang_thai="chờ file video", them_log="chờ file video trong du_lieu/kho: " + v["tep"])
         while not os.path.exists(f) and time.time() < het:
             time.sleep(10)
             if be.da_huy(vid):
                 raise DaHuy()
         if not os.path.exists(f):
-            raise RuntimeError("Sau 5 phút máy thợ vẫn chưa thấy video tải lên trên Google Drive: " + v["tep"])
+            raise RuntimeError("Sau 5 phút vẫn chưa thấy file video trong du_lieu/kho: " + v["tep"])
         be.sua(vid, trang_thai="đang phân tích video mẫu")
         cmd += ["--file", f]
     else:
@@ -337,7 +337,7 @@ def lam_viec(be, kho, v, may=None):
         # ảnh tải lên từ máy khác (web Render -> Drive API) cần vài giây - vài phút để Google Drive đồng bộ về máy thợ
         thieu = [a for a in anh_vao if not os.path.exists(kho.duong_dan(vi_tri.get(a, f"anh/{a}")))]
         if thieu:
-            be.sua(vid, trang_thai="chờ Google Drive đồng bộ ảnh", them_log="chờ ảnh đồng bộ về máy thợ: " + ", ".join(thieu))
+            be.sua(vid, trang_thai="chờ file ảnh", them_log="chờ file ảnh trong du_lieu/kho: " + ", ".join(thieu))
             het = time.time() + 180
             while thieu and time.time() < het:
                 time.sleep(10)
@@ -345,8 +345,7 @@ def lam_viec(be, kho, v, may=None):
                     raise DaHuy()
                 thieu = [a for a in thieu if not os.path.exists(kho.duong_dan(vi_tri.get(a, f"anh/{a}")))]
         if thieu:
-            raise RuntimeError("Sau 3 phút máy thợ vẫn chưa thấy ảnh trên Google Drive (ứng dụng Google Drive trên máy thợ đang tắt "
-                               "hoặc chưa đồng bộ xong): " + ", ".join(thieu) + " — tạo lại việc sau ít phút")
+            raise RuntimeError("Sau 3 phút vẫn chưa thấy file ảnh trong du_lieu/kho: " + ", ".join(thieu))
         if v["loai"] == "xu_huong":
             be.sua(vid, trang_thai="đang phân tích xu hướng")
             rel = f"{tk}/{TEN_OK.sub('_', v['chu_de']).strip(' .')}/{time.strftime('%Y-%m-%d_%H%M')}"     # xu_huong/<tài khoản>/<chủ đề>/<lần>
@@ -386,7 +385,7 @@ def lam_viec(be, kho, v, may=None):
             if chay(be, vid, cmd, may) or not os.path.exists(out):
                 raise RuntimeError("ChatGPT không tạo được ảnh (xem nhật ký)")
             be.anh_moi(vid, ten, tm, dm, v.get("gan_vao_mau"), nguoi, goc)
-            be.sua(vid, anh_ra=ten, them_log=f"đã lưu ảnh lên Google Drive: {goc}/{tm}/{ten}")
+            be.sua(vid, anh_ra=ten, them_log=f"đã lưu ảnh vào du_lieu/kho: {goc}/{tm}/{ten}")
             anh_vao, vi_tri[ten] = [ten], f"{goc}/{tm}/{ten}"
         if v["loai"] in ("video", "anh_video"):
             pv = v.get("prompt_video") or {}
@@ -599,7 +598,7 @@ def main():
     a.may_chu = a.may_chu.rstrip("/")
     kho = KhoMay(goc_kho())
     if not kho.co_san():
-        raise SystemExit(f"Không thấy kho {kho.goc} — mở Google Drive cho máy tính trước.")
+        raise SystemExit(f"Không thấy kho {kho.goc} — kiểm tra thư mục du_lieu.")
     be = MayChu(a.may_chu, token)
     print(f"Máy thợ nối với {a.may_chu} · kho {kho.goc} · Ctrl+C để dừng", flush=True)
     dieu_phoi(be, kho)

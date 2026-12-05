@@ -412,7 +412,7 @@ def api_anh():
 @app.post("/api/anh")
 def api_anh_tai():
     if not KHO.co_san():
-        return jsonify(loi="Không truy cập được kho ảnh (Google Drive) — thử lại sau"), 503
+        return jsonify(loi="Không truy cập được thư mục du_lieu/kho — kiểm tra ổ đĩa"), 503
     dm = csdl.tach_dm(request.form.get("danh_muc"))
     tm = csdl.ten_thu_muc(dm[0] if dm else None)
     co = set(KHO.quet_anh() or {})
@@ -443,7 +443,7 @@ DUOI_VIDEO = (".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi")
 def api_mau_video_tai():
     """Tải video mẫu lên Google Drive (mau_video/) để máy thợ phân tích — dùng khi link không tải được (riêng tư / cần đăng nhập)."""
     if not KHO.co_san():
-        return jsonify(loi="Không truy cập được Google Drive — thử lại sau"), 503
+        return jsonify(loi="Không truy cập được thư mục du_lieu/kho — kiểm tra ổ đĩa"), 503
     f = request.files.get("tep")
     if not f:
         return jsonify(loi="Chưa chọn video"), 400
@@ -966,7 +966,7 @@ def _xoa_video_viec(v, ly_do="video đã xoá"):
     if KHO.ton_tai(rel):
         KHO.xoa(rel)                                  # bản local: xoá hẳn khỏi ổ
     csdl.sua_viec(vid, video_ra="", qa=None, qa_cu=v.get("qa"),
-                  them_log=f"{ly_do} bởi {request.u['ho_ten']} (chuyển vào thung_rac trên Google Drive)")
+                  them_log=f"{ly_do} bởi {request.u['ho_ten']} (đã xoá hẳn khỏi ổ)")
 
 
 @app.delete("/api/viec/<vid>/video")

@@ -1121,7 +1121,7 @@ async function xoaDM(ds, loai) {
   if (!ds.length) return;
   const anh = loai === "anh", so = ds.reduce((n, t) => n + ((DM_QL[loai].find(d => d.ten === t) || {}).so || 0), 0);
   if (!confirm(`Xoá ${ds.length === 1 ? `danh mục ${anh ? "ảnh" : "prompt"} “${ds[0]}”` : ds.length + " danh mục " + (anh ? "ảnh" : "prompt")}?\n\n`
-    + (anh ? `Ảnh KHÔNG bị xoá, chỉ gỡ nhãn.${so ? `\n${so} ảnh được chuyển sang thư mục danh mục khác của nó (hoặc “Chưa phân loại”) trên Google Drive.` : ""}`
+    + (anh ? `Ảnh KHÔNG bị xoá, chỉ gỡ nhãn.${so ? `\n${so} ảnh được chuyển sang thư mục danh mục khác của nó (hoặc “Chưa phân loại”) trong du_lieu\kho\anh.` : ""}`
            : `Prompt KHÔNG bị xoá, chỉ gỡ nhãn (${so} prompt).`) + `\nDanh mục ${anh ? "prompt" : "ảnh"} cùng tên (nếu có) không bị ảnh hưởng.`)) return;
   const r = await thu(() => post("/api/danh_muc/xoa", { ten: ds, loai }));
   if (r) bao(`Đã xoá ${r.da} danh mục ${anh ? "ảnh" : "prompt"}` + (r.so ? ` · gỡ nhãn ${r.so} ${anh ? "ảnh" : "prompt"}` : ""));
@@ -1776,7 +1776,7 @@ let XH_DANG = null;
 async function moXH(rel) {
   XH_DANG = rel; const cd0 = (XH_DS.find(x => x.rel === rel) || {}).chu_de || rel.split("/").slice(-2)[0];
   $("#x_ct").innerHTML = `<div class="the" style="display:flex; gap:14px; align-items:center; padding:28px 22px"><div class="xoay" style="width:30px; height:30px; border-width:4px"></div>
-    <div><b>Đang tải phân tích “${esc(cd0)}”…</b><div class="goi_y">Đọc gợi ý, từ khoá và video mẫu từ Google Drive — lần đầu mở có thể mất 10-30 giây, lần sau nhanh hơn.</div></div></div>`;
+    <div><b>Đang tải phân tích “${esc(cd0)}”…</b><div class="goi_y">Đọc gợi ý, từ khoá và video mẫu từ thư mục du_lieu — lần đầu mở có thể mất 10-30 giây, lần sau nhanh hơn.</div></div></div>`;
   if (innerWidth < 900) $("#x_ct").scrollIntoView({ behavior: "smooth", block: "start" });
   let d;
   try { d = await api("/api/xu_huong/" + rel.split("/").map(encodeURIComponent).join("/")); }
@@ -1787,7 +1787,7 @@ async function moXH(rel) {
   $("#x_ct").innerHTML = `
     <div class="the"><div class="the_dau"><h2>${esc(cd)}</h2></div>
       <div style="margin-bottom:6px">${chip(XH.tu_khoa?.tu_khoa)}</div>
-      ${XH.da_don ? `<div class="da_don" style="max-width:none">Dữ liệu lần phân tích này đã dọn khỏi Google Drive (đã sao lưu ra ổ khác). Tích chọn ở danh sách rồi bấm “Gỡ” để bỏ khỏi web.</div>`
+      ${XH.da_don ? `<div class="da_don" style="max-width:none">Không còn thư mục dữ liệu của lần phân tích này trong du_lieu (đã bị xoá / di chuyển). Tích chọn ở danh sách rồi bấm “Gỡ” để bỏ khỏi web.</div>`
         : `<div>${esc(g.tom_tat || "Chưa có gợi ý (phân tích chưa xong hoặc lỗi).")}</div>`}
       ${g.mau_sac_hot ? `<label>Màu đang hot</label>${chip(g.mau_sac_hot, "cam")}` : ""}
       ${g.tu_khoa_goi_y ? `<label>Từ khoá khách hay tìm (tiêu đề, mô tả, hashtag sản phẩm)</label>${chip(g.tu_khoa_goi_y)}` : ""}
@@ -2307,7 +2307,7 @@ async function trangThai() {
         + d(t.chatgpt && !t.gpt_het, "ChatGPT" + gpt, !t.chatgpt ? "Đăng nhập chatgpt.com trong Chrome điều khiển"
           : t.gpt_het ? `Hết lượt ChatGPT (${t.gpt_luc}): ${t.gpt_tb || ""}` : `ChatGPT không cho xem số lượt còn lại — chỉ báo khi hết lượt.${t.gpt_luc ? ` Việc gần nhất (${t.gpt_luc}) chạy bình thường.` : ""}`)
       : d(false, "Chrome điều khiển", "Máy thợ tự mở lại Chrome trong ~1 phút"));
-    $("#kho_anh_mo_ta").textContent = `Lưu trên ${t.kho_anh}/<danh mục>/ · chép ảnh thẳng vào thư mục danh mục trên Drive cũng được. Bấm ảnh để chọn nhiều rồi gán danh mục.`;
+    $("#kho_anh_mo_ta").textContent = `Lưu trên ${t.kho_anh}/<danh mục>/ · chép ảnh thẳng vào thư mục danh mục trong du_lieu\kho\anh cũng được. Bấm ảnh để chọn nhiều rồi gán danh mục.`;
     if (t.may_chu && !t.tho && t.hang) { $("#dem_kh").innerHTML = `<span class="ct" style="color:#ffb4a0">⚠ ${t.hang}</span>`; $("#dem_kh").title = `Máy thợ đang tắt — ${t.hang} việc đang chờ`; }
     // cảnh báo ngay trên đầu trang: đăng xuất ChatGPT / Google, máy thợ tắt mà còn việc chờ
     const cb = [];
