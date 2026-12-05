@@ -1319,13 +1319,21 @@ def api_xh_ct(rel):
 
 
 # =================================================================== TRẠNG THÁI
+_CHROME_TT = (0, {"chrome": False, "google": False, "chatgpt": False})
+
+
 @app.get("/api/trang_thai")
 def api_tt():
     chung = {"hang": csdl.so_viec_cho(), "kho_ok": KHO.co_san(), "don": (dang_don(), don_tt())[1], "kho_anh": "Google Drive / XuongVideo / anh" if KHO.loai == "drive"
              else os.path.join(KHO.goc, "anh"), "may_chu": TREN_MAY_CHU}
     if TU_CHAY_VIEC:                              # máy thợ chạy ngay trong chương trình -> kiểm tra Chrome trực tiếp
         import tho
-        return jsonify(**chung, **tho.kiem_tra_chrome(), tho=True, co_may=True, cong=tho.MAY_MAC_DINH["cong"],
+        # nối CDP vào Chrome làm Chrome đổi thư mục tải sang thư mục tạm của lần nối đó (rồi xoá) -> Flow đang tải video bị lỗi / tải lại liên tục:
+        # chỉ kiểm tra tối đa 1 lần / phút và KHÔNG kiểm tra khi máy thợ đang làm việc (dùng kết quả cũ)
+        global _CHROME_TT
+        if not tho.DANG_LAM and time.time() - _CHROME_TT[0] > 60:
+            _CHROME_TT = (time.time(), tho.kiem_tra_chrome())
+        return jsonify(**chung, **_CHROME_TT[1], tho=True, co_may=True, cong=tho.MAY_MAC_DINH["cong"],
                        **tho.HAN.get(tho.MAY_MAC_DINH["cong"], {}), **tho.dung_luong(KHO))
     cac_may = []
     for m in csdl.ds_may_tho():

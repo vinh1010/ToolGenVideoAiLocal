@@ -81,14 +81,18 @@ with sync_playwright() as p:
     so_anh_cu = pg.locator(ANH_VIDEO).count()          # dự án mới -> thường 0
     if os.environ.get("FLOW_SO_ANH_CU"):                # chỉ dùng khi chạy thử trên dự án đã có video
         so_anh_cu = int(os.environ["FLOW_SO_ANH_CU"])
-    xong = False; ly_do = ""; t_moi = None; bao_moi = False
+    xong = False; ly_do = ""; t_moi = None; bao_moi = False; lan_tai = 0
     while time.time() - t0 < 900:
         if ma_du_an(pg.url) != du_an:
             raise SystemExit("Tab Flow đã chuyển sang trang khác — dừng để không tải nhầm video.")
         moi = [s for s in pg.evaluate(JS_SRC) if s not in cu]
         try:
             if pg.locator(ANH_VIDEO).count() > so_anh_cu:   # ảnh thu nhỏ của video đã tạo -> nút Tải xuống (chọn được 1080p)
-                print(f"Flow đã tạo xong video -> mở và bấm Tải xuống {xuat}", flush=True)
+                if lan_tai >= 3:                          # đã bấm Tải xuống 3 lần đều lỗi -> dừng, không tải dồn dập
+                    ly_do = "Bấm Tải xuống 3 lần đều không lưu được video — video vẫn nằm trong dự án Flow (link trong nhật ký), tải tay hoặc tạo lại"
+                    break
+                lan_tai += 1
+                print(f"Flow đã tạo xong video -> mở và bấm Tải xuống {xuat} (lần {lan_tai})", flush=True)
                 pg.wait_for_timeout(3000)
                 tai_qua_nut(pg, out, xuat)
                 xong = True
